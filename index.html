@@ -4,11 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <title>Flora & Flavor — Botanical Dining</title>
+  <title>Flora &amp; Flavor — Botanical Dining</title>
 
   <meta
     name="description"
-    content="Flora & Flavor is a conceptual luxury vegetarian restaurant with an immersive editorial dining experience."
+    content="Flora &amp; Flavor is a conceptual luxury vegetarian restaurant with an immersive editorial dining experience."
+  />
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23173a2c'/%3E%3Ctext x='32' y='38' text-anchor='middle' fill='%23f7f3e9' font-family='sans-serif' font-size='20' font-weight='600'%3EF%26amp;F%3C/text%3E%3C/svg%3E"
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -175,6 +181,89 @@
       color: #45544b;
       font-size: 0.84rem;
       font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(23, 58, 44, 0.16);
+      border-radius: 50%;
+      color: var(--forest);
+      background: rgba(255, 255, 255, 0.55);
+      transition: 220ms ease;
+    }
+
+    .nav-toggle:hover {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .nav-toggle-bars {
+      display: grid;
+      gap: 4px;
+      width: 16px;
+    }
+
+    .nav-toggle-bars span {
+      display: block;
+      height: 1.5px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: 220ms ease;
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(1) {
+      transform: translateY(5.5px) rotate(45deg);
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .nav-toggle[aria-expanded="true"] .nav-toggle-bars span:nth-child(3) {
+      transform: translateY(-5.5px) rotate(-45deg);
+    }
+
+    .mobile-menu {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 24px;
+      background: rgba(247, 243, 233, 0.94);
+      box-shadow: 0 18px 50px rgba(20, 40, 30, 0.14);
+      backdrop-filter: blur(18px);
+    }
+
+    .mobile-menu.open {
+      display: grid;
+      gap: 6px;
+    }
+
+    .mobile-menu a {
+      padding: 12px 16px;
+      border-radius: 14px;
+      color: var(--forest);
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: background 180ms ease;
+    }
+
+    .mobile-menu a:hover,
+    .mobile-menu a:focus-visible {
+      background: rgba(23, 58, 44, 0.08);
+    }
+
+    section[id] {
+      scroll-margin-top: 96px;
     }
 
     /* Hero */
@@ -1088,6 +1177,10 @@
         display: none;
       }
 
+      .nav-toggle {
+        display: inline-flex;
+      }
+
       .bowl-stage {
         width: min(76vw, 720px);
       }
@@ -1138,6 +1231,11 @@
         min-height: 42px;
         padding: 0 15px;
         font-size: 0.76rem;
+      }
+
+      .nav-toggle {
+        width: 40px;
+        height: 40px;
       }
 
       .hero {
@@ -1250,9 +1348,29 @@
       }
     }
 
+    .no-gsap .hero-center-content {
+      z-index: 8;
+      transform: translate(-50%, -44%);
+    }
+
+    .no-gsap .bowl-stage {
+      z-index: 3;
+      opacity: 0.24;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
+      }
+
+      .hero-center-content {
+        z-index: 8;
+        transform: translate(-50%, -44%);
+      }
+
+      .bowl-stage {
+        z-index: 3;
+        opacity: 0.24;
       }
 
       *,
@@ -1269,10 +1387,10 @@
 <body>
   <header class="site-header">
     <div class="container">
-      <nav class="nav">
+      <nav class="nav" aria-label="Primary">
         <a class="brand" href="#hero">
-          <span class="brand-mark">F&F</span>
-          Flora & Flavor
+          <span class="brand-mark">F&amp;F</span>
+          Flora &amp; Flavor
         </a>
 
         <div class="nav-links">
@@ -1281,22 +1399,45 @@
           <a href="#reservation">Reservations</a>
         </div>
 
-        <a class="button button-dark" href="#reservation">
-          Reserve
-        </a>
+        <div class="nav-actions">
+          <a class="button button-dark" href="#reservation">
+            Reserve
+          </a>
+
+          <button
+            class="nav-toggle"
+            id="navToggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+          >
+            <span class="nav-toggle-bars" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+        </div>
       </nav>
+
+      <div class="mobile-menu" id="mobileMenu" hidden>
+        <a href="#story">Philosophy</a>
+        <a href="#menu">Menu</a>
+        <a href="#reservation">Reservations</a>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero" id="hero">
-      <div class="hero-noise"></div>
+      <div class="hero-noise" aria-hidden="true"></div>
 
-      <div class="hero-word" id="heroWord">
+      <div class="hero-word" id="heroWord" aria-hidden="true">
         Flora
       </div>
 
-      <div class="orbit" id="orbit"></div>
+      <div class="orbit" id="orbit" aria-hidden="true"></div>
 
       <div class="hero-kicker">
         <span>Botanical dining, reimagined</span>
@@ -1329,7 +1470,7 @@
       </div>
 
       <div class="bowl-stage" id="bowlStage">
-        <div class="bowl-shadow" id="bowlShadow"></div>
+        <div class="bowl-shadow" id="bowlShadow" aria-hidden="true"></div>
 
         <div class="bowl-frame" id="bowlFrame">
           <img
@@ -1349,7 +1490,7 @@
 
           <div class="scroll-indicator">
             Scroll to experience
-            <span class="scroll-line"></span>
+            <span class="scroll-line" aria-hidden="true"></span>
           </div>
 
           <p class="hero-copy-right">
@@ -1360,7 +1501,7 @@
     </section>
 
     <section class="story" id="story">
-      <div class="story-word" id="storyWord">
+      <div class="story-word" id="storyWord" aria-hidden="true">
         Flavor
       </div>
 
@@ -1378,7 +1519,7 @@
 
         <div class="story-copy">
           <p>
-            Flora & Flavor transforms seasonal produce into expressive,
+            Flora &amp; Flavor transforms seasonal produce into expressive,
             sculptural dishes. Each plate is composed with the same precision
             as a piece of design: balanced, tactile, and intentionally minimal.
           </p>
@@ -1465,11 +1606,11 @@
             The seasonal edit.
           </h2>
 
-          <div class="menu-filters">
-            <button class="filter-button active" data-filter="all">All</button>
-            <button class="filter-button" data-filter="starter">Starters</button>
-            <button class="filter-button" data-filter="main">Mains</button>
-            <button class="filter-button" data-filter="dessert">Desserts</button>
+          <div class="menu-filters" role="group" aria-label="Menu categories">
+            <button class="filter-button active" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="filter-button" type="button" data-filter="starter" aria-pressed="false">Starters</button>
+            <button class="filter-button" type="button" data-filter="main" aria-pressed="false">Mains</button>
+            <button class="filter-button" type="button" data-filter="dessert" aria-pressed="false">Desserts</button>
           </div>
         </div>
 
@@ -1496,7 +1637,7 @@
               <div class="dish-footer">
                 <span class="tag">Gluten-free</span>
 
-                <button class="add-button" data-item="Garden Ember">
+                <button class="add-button" type="button" data-item="Garden Ember" data-price="14">
                   Add to order
                 </button>
               </div>
@@ -1525,7 +1666,7 @@
               <div class="dish-footer">
                 <span class="tag">Signature</span>
 
-                <button class="add-button" data-item="Forest Dumplings">
+                <button class="add-button" type="button" data-item="Forest Dumplings" data-price="24">
                   Add to order
                 </button>
               </div>
@@ -1554,7 +1695,7 @@
               <div class="dish-footer">
                 <span class="tag">Seasonal</span>
 
-                <button class="add-button" data-item="Verdant Ribbons">
+                <button class="add-button" type="button" data-item="Verdant Ribbons" data-price="22">
                   Add to order
                 </button>
               </div>
@@ -1583,7 +1724,7 @@
               <div class="dish-footer">
                 <span class="tag">Vegan</span>
 
-                <button class="add-button" data-item="Morning Dew">
+                <button class="add-button" type="button" data-item="Morning Dew" data-price="13">
                   Add to order
                 </button>
               </div>
@@ -1612,7 +1753,7 @@
               <div class="dish-footer">
                 <span class="tag">Seasonal</span>
 
-                <button class="add-button" data-item="Orchard Light">
+                <button class="add-button" type="button" data-item="Orchard Light" data-price="11">
                   Add to order
                 </button>
               </div>
@@ -1640,7 +1781,7 @@
               <div class="dish-footer">
                 <span class="tag">Indulgent</span>
 
-                <button class="add-button" data-item="Cacao Garden">
+                <button class="add-button" type="button" data-item="Cacao Garden" data-price="12">
                   Add to order
                 </button>
               </div>
@@ -1734,7 +1875,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="footer-brand">Flora & Flavor</div>
+          <div class="footer-brand">Flora &amp; Flavor</div>
 
           <p class="footer-copy">
             A conceptual luxury vegetarian restaurant experience created for a
@@ -1756,15 +1897,15 @@
           <div class="footer-heading">Social</div>
 
           <div class="footer-links">
-            <a href="#">Instagram</a>
-            <a href="#">Behance</a>
-            <a href="#">Pinterest</a>
+            <a href="#social-instagram" data-social="Instagram">Instagram</a>
+            <a href="#social-behance" data-social="Behance">Behance</a>
+            <a href="#social-pinterest" data-social="Pinterest">Pinterest</a>
           </div>
         </div>
       </div>
 
       <div class="footer-bottom">
-        © <span id="year"></span> Flora & Flavor. Concept project.
+        © <span id="year"></span> Flora &amp; Flavor. Concept project.
       </div>
     </div>
   </footer>
@@ -1774,14 +1915,12 @@
     <span class="cart-count" id="cartCount">0</span>
   </button>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">
-    <div class="toast-icon">✓</div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true">
+    <div class="toast-icon" aria-hidden="true">✓</div>
 
     <div>
-      <strong id="toastTitle">Reservation received</strong>
-      <p id="toastMessage">
-        Your request has been added to the conceptual booking list.
-      </p>
+      <strong id="toastTitle"></strong>
+      <p id="toastMessage"></p>
     </div>
 
     <button class="toast-close" id="toastClose" type="button" aria-label="Close">
@@ -1795,7 +1934,14 @@
   <script>
     "use strict";
 
-    gsap.registerPlugin(ScrollTrigger);
+    const hasGsap =
+      typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
+
+    if (hasGsap) {
+      gsap.registerPlugin(ScrollTrigger);
+    } else {
+      document.documentElement.classList.add("no-gsap");
+    }
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -1810,7 +1956,13 @@
     const heroCenterContent = document.getElementById("heroCenterContent");
     const storyWord = document.getElementById("storyWord");
 
-    if (!prefersReducedMotion) {
+    function refreshScrollTrigger() {
+      if (hasGsap && !prefersReducedMotion) {
+        ScrollTrigger.refresh();
+      }
+    }
+
+    if (hasGsap && !prefersReducedMotion) {
       gsap.set(".hero-center-label", {
         y: 70,
         opacity: 0
@@ -2163,28 +2315,64 @@
       });
     }
 
-    window.addEventListener("load", () => {
-      ScrollTrigger.refresh();
-    });
+    window.addEventListener("load", refreshScrollTrigger);
 
-    window.addEventListener("resize", () => {
-      ScrollTrigger.refresh();
-    });
+    /* Mobile navigation */
+
+    const navToggle = document.getElementById("navToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+
+    function setMobileMenuOpen(isOpen) {
+      if (!navToggle || !mobileMenu) {
+        return;
+      }
+
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+      mobileMenu.hidden = !isOpen;
+      mobileMenu.classList.toggle("open", isOpen);
+    }
+
+    if (navToggle && mobileMenu) {
+      navToggle.addEventListener("click", () => {
+        const isExpanded = navToggle.getAttribute("aria-expanded") === "true";
+        setMobileMenuOpen(!isExpanded);
+      });
+
+      mobileMenu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          setMobileMenuOpen(false);
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        if (window.innerWidth > 1024 && !mobileMenu.hidden) {
+          setMobileMenuOpen(false);
+        }
+      });
+    }
 
     /* Menu filters */
 
     const filterButtons = document.querySelectorAll(".filter-button");
     const dishCards = document.querySelectorAll(".dish-card");
+    let filterTimers = [];
 
     filterButtons.forEach((button) => {
       button.addEventListener("click", () => {
         const filter = button.dataset.filter;
 
+        filterTimers.forEach((timerId) => clearTimeout(timerId));
+        filterTimers = [];
+
         filterButtons.forEach((item) => {
-          item.classList.toggle("active", item === button);
+          const isActive = item === button;
+          item.classList.toggle("active", isActive);
+          item.setAttribute("aria-pressed", String(isActive));
         });
 
-        dishCards.forEach((card, index) => {
+        let visibleIndex = 0;
+
+        dishCards.forEach((card) => {
           const shouldShow =
             filter === "all" ||
             card.dataset.category === filter;
@@ -2192,17 +2380,21 @@
           card.classList.remove("entering");
 
           if (shouldShow) {
+            const delay = visibleIndex * 40;
+            visibleIndex += 1;
             card.classList.remove("hidden");
 
-            setTimeout(() => {
+            const timerId = setTimeout(() => {
               card.classList.add("entering");
-            }, index * 40);
+            }, delay);
+
+            filterTimers.push(timerId);
           } else {
             card.classList.add("hidden");
           }
         });
 
-        ScrollTrigger.refresh();
+        refreshScrollTrigger();
       });
     });
 
@@ -2212,10 +2404,18 @@
     const cartButton = document.getElementById("cartButton");
     const cartCount = document.getElementById("cartCount");
 
-    let cartItems = [];
+    const cartItems = new Map();
+
+    function getCartItemCount() {
+      let total = 0;
+      cartItems.forEach((entry) => {
+        total += entry.quantity;
+      });
+      return total;
+    }
 
     function updateCart() {
-      cartCount.textContent = cartItems.length;
+      cartCount.textContent = getCartItemCount();
 
       cartButton.classList.remove("bump");
       void cartButton.offsetWidth;
@@ -2224,7 +2424,16 @@
 
     addButtons.forEach((button) => {
       button.addEventListener("click", () => {
-        cartItems.push(button.dataset.item);
+        const itemName = button.dataset.item;
+        const itemPrice = Number(button.dataset.price) || 0;
+        const existing = cartItems.get(itemName);
+
+        if (existing) {
+          existing.quantity += 1;
+        } else {
+          cartItems.set(itemName, { price: itemPrice, quantity: 1 });
+        }
+
         updateCart();
 
         button.classList.add("added");
@@ -2248,24 +2457,43 @@
 
     let toastTimer = null;
 
+    function hideToast() {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+      toast.classList.remove("show");
+      toast.setAttribute("aria-hidden", "true");
+    }
+
     function showToast(title, message) {
       toastTitle.textContent = title;
       toastMessage.textContent = message;
+      toast.setAttribute("aria-hidden", "false");
       toast.classList.add("show");
 
       clearTimeout(toastTimer);
 
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 5000);
+      toastTimer = setTimeout(hideToast, 5000);
     }
 
-    toastClose.addEventListener("click", () => {
-      toast.classList.remove("show");
+    toastClose.addEventListener("click", hideToast);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") {
+        return;
+      }
+
+      if (mobileMenu && !mobileMenu.hidden) {
+        setMobileMenuOpen(false);
+        navToggle.focus();
+      } else if (toast.classList.contains("show")) {
+        hideToast();
+      }
     });
 
     cartButton.addEventListener("click", () => {
-      if (cartItems.length === 0) {
+      const totalCount = getCartItemCount();
+
+      if (totalCount === 0) {
         showToast(
           "Your order is empty",
           "Choose something from the seasonal menu to begin."
@@ -2274,17 +2502,39 @@
         return;
       }
 
-      const uniqueItems = [...new Set(cartItems)];
+      const summaryParts = [];
+      let totalPrice = 0;
+
+      cartItems.forEach((entry, name) => {
+        totalPrice += entry.price * entry.quantity;
+        summaryParts.push(
+          entry.quantity > 1 ? `${name} ×${entry.quantity}` : name
+        );
+      });
 
       showToast(
-        `${cartItems.length} ${cartItems.length === 1 ? "item" : "items"} in your order`,
-        uniqueItems.join(", ")
+        `${totalCount} ${totalCount === 1 ? "item" : "items"} in your order`,
+        `${summaryParts.join(", ")} — Total: $${totalPrice}`
       );
+    });
+
+    /* Concept social links */
+
+    document.querySelectorAll("[data-social]").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const platform = link.dataset.social;
+        showToast(
+          `${platform} (Concept)`,
+          "Flora & Flavor is a fictional concept project, so social profiles are not live."
+        );
+      });
     });
 
     /* Reservation */
 
     const reservationForm = document.getElementById("reservationForm");
+    const reservationName = document.getElementById("name");
     const reservationDate = document.getElementById("date");
 
     const now = new Date();
@@ -2296,8 +2546,22 @@
       .toISOString()
       .split("T")[0];
 
+    reservationName.addEventListener("input", () => {
+      reservationName.setCustomValidity("");
+    });
+
     reservationForm.addEventListener("submit", (event) => {
       event.preventDefault();
+
+      const trimmedName = reservationName.value.trim();
+
+      if (!trimmedName) {
+        reservationName.setCustomValidity("Please enter your name.");
+        reservationForm.reportValidity();
+        return;
+      }
+
+      reservationName.setCustomValidity("");
 
       if (!reservationForm.checkValidity()) {
         reservationForm.reportValidity();
@@ -2306,7 +2570,6 @@
 
       const formData = new FormData(reservationForm);
 
-      const name = formData.get("name");
       const guests = Number(formData.get("guests"));
       const dateValue = formData.get("date");
       const timeValue = formData.get("time");
@@ -2334,7 +2597,7 @@
       }).format(timeDate);
 
       showToast(
-        `Thank you, ${name}`,
+        `Thank you, ${trimmedName}`,
         `Your conceptual reservation for ${guests} ${
           guests === 1 ? "guest" : "guests"
         } on ${formattedDate} at ${formattedTime} has been received.`
