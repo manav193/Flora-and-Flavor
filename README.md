@@ -29,12 +29,22 @@ cd Flora-and-Flavor
 npx serve .
 ```
 
+Or using Python (no Node.js required):
+
+```bash
+python3 -m http.server 8000
+```
+
 No build step is required. Opening `index.html` directly also works for most functionality.
 
 ## Project structure
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+├── .gitignore
 ├── index.html
 ├── README.md
 └── LICENSE

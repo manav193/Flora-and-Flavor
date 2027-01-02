@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate HTML structure and inline JavaScript
+        run: |
+          python3 - << 'EOF'
+          import re
+          import subprocess
+          import sys
+          import tempfile
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          for required in ("index.html", "README.md", "LICENSE"):
+              if not Path(required).is_file():
+                  sys.exit(f"Missing required file: {required}")
+
+          html = Path("index.html").read_text(encoding="utf-8")
+
+          class AuditParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.hrefs = []
+                  self.labels_for = []
+                  self.imgs = []
+                  self.buttons = []
+                  self.scripts = []
+                  self._in_inline_script = False
+                  self._script_buf = []
+                  self._aria_hidden_depth = 0
+                  self._inert_depth = 0
+                  self._tag_stack = []
+                  self.aria_hidden_focusable = []
+
+              def handle_starttag(self, tag, attrs):
+                  d = dict(attrs)
+                  if "id" in d:
+                      self.ids.append(d["id"])
+                  if tag == "a" and "href" in d:
+                      self.hrefs.append(d["href"])
+                  if tag == "label" and "for" in d:
+                      self.labels_for.append(d["for"])
+                  if tag == "img":
+                      self.imgs.append((d.get("src", ""), d.get("alt")))
+                  if tag == "button":
+                      self.buttons.append((d.get("id"), d.get("type")))
+                  if tag == "script" and "src" not in d:
+                      self._in_inline_script = True
+                      self._script_buf = []
+
+                  is_void = tag in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+                  added_aria_hidden = d.get("aria-hidden") == "true"
+                  added_inert = "inert" in d
+                  if added_aria_hidden:
+                      self._aria_hidden_depth += 1
+                  if added_inert:
+                      self._inert_depth += 1
+
+                  if self._aria_hidden_depth > 0 and self._inert_depth == 0:
+                      is_focusable = (
+                          (tag == "a" and "href" in d)
+                          or tag in {"button", "input", "select", "textarea"}
+                      ) and d.get("tabindex") != "-1"
+                      if is_focusable:
+                          self.aria_hidden_focusable.append((tag, d.get("id")))
+
+                  if not is_void:
+                      self._tag_stack.append((tag, added_aria_hidden, added_inert))
+                  else:
+                      if added_aria_hidden:
+                          self._aria_hidden_depth -= 1
+                      if added_inert:
+                          self._inert_depth -= 1
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self._in_inline_script:
+                      self.scripts.append("".join(self._script_buf))
+                      self._in_inline_script = False
+                      self._script_buf = []
+                  while self._tag_stack:
+                      t, ah, inert = self._tag_stack.pop()
+                      if ah:
+                          self._aria_hidden_depth -= 1
+                      if inert:
+                          self._inert_depth -= 1
+                      if t == tag:
+                          break
+
+              def handle_data(self, data):
+                  if self._in_inline_script:
+                      self._script_buf.append(data)
+
+          p = AuditParser()
+          p.feed(html)
+
+          errors = []
+          dupes = sorted({i for i in p.ids if p.ids.count(i) > 1})
+          if dupes:
+              errors.append(f"Duplicate IDs: {dupes}")
+
+          id_set = set(p.ids)
+          broken_anchors = [h for h in p.hrefs if h.startswith("#") and h[1:] not in id_set]
+          if broken_anchors:
+              errors.append(f"Broken internal #anchors: {broken_anchors}")
+
+          broken_labels = [f for f in p.labels_for if f not in id_set]
+          if broken_labels:
+              errors.append(f"Broken label[for]: {broken_labels}")
+
+          missing_alt = [src for src, alt in p.imgs if alt is None or not alt.strip()]
+          if missing_alt:
+              errors.append(f"Images missing alt: {missing_alt}")
+
+          buttons_no_type = [b for b in p.buttons if not b[1]]
+          if buttons_no_type:
+              errors.append(f"Buttons missing type: {buttons_no_type}")
+
+          if p.aria_hidden_focusable:
+              errors.append(f"Focusable elements inside non-inert aria-hidden: {p.aria_hidden_focusable}")
+
+          for idx, script in enumerate(p.scripts):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as tf:
+                  tf.write(script)
+                  tmp_path = tf.name
+              res = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+              Path(tmp_path).unlink(missing_ok=True)
+              if res.returncode != 0:
+                  errors.append(f"Inline script #{idx + 1} syntax error:\n{res.stderr}")
+
+          if errors:
+              sys.exit("\n".join(errors))
+
+          print("All HTML and inline JavaScript checks passed.")
+          EOF
